@@ -1,0 +1,487 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="pmo_master_.master.cs" Inherits="TIM_App.pmo_master_" %>
+
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head runat="server">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c2447" />
+
+  <!-- Theme + sidebar state are applied before first paint (no flash, no layout jump) -->
+  <script>
+    (function () {
+      try {
+        var r = document.documentElement, t = localStorage.getItem('tim_theme');
+        if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+        r.setAttribute('data-bs-theme', r.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+        if (localStorage.getItem('tim_sidebar_collapsed') === 'true' && window.innerWidth > 992) r.classList.add('tim-sb-collapsed');
+      } catch (e) { }
+    })();
+  </script>
+
+  <!-- Fonts: Archivo (variable width) for titles, IBM Plex Sans for the interface -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/latest/css/font-awesome.min.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <!-- Multiselect (was http://cdn.rawgit.com, which is blocked as mixed content on https and no longer served) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-multiselect@1.1.2/dist/css/bootstrap-multiselect.min.css" rel="stylesheet" type="text/css" />
+
+  <!-- DevExpress -->
+  <link href="https://cdn3.devexpress.com/jslib/22.1.3/css/dx.common.css" rel="stylesheet" />
+
+  <!-- Existing project styles (pages depend on these) -->
+  <link href="css/tokens.css" rel="stylesheet" />
+  <link href="css/master.css" rel="stylesheet" />
+  <link href="css/dpm_master_1.css" rel="stylesheet" />
+
+  <!-- Libraries -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts" type="text/javascript"></script>
+  <link href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js" type="text/javascript"></script>
+
+  <!-- Shell v2 (loaded last so its layout rules win over the legacy files) -->
+  <link href="~/css/pmo-shell.css?v=3" rel="stylesheet" runat="server" />
+
+  <!-- Everything after this marker is page-specific and is swapped by Scripts/spa-nav.js -->
+  <meta name="spa-page-head-start" content="" />
+  <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+</head>
+
+<body>
+  <form id="form1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePartialRendering="true" />
+
+    <!-- Server values the shell script needs (client ids, app root, postback flag) -->
+    <div id="timShellConfig" hidden
+         data-root="<%= ResolveUrl("~/") %>"
+         data-hf-entite="<%= hfSelectedEntite.ClientID %>"
+         data-hf-entite-id="<%= hfSelectedEntiteId.ClientID %>"
+         data-postback="<%= Page.IsPostBack.ToString().ToLowerInvariant() %>"></div>
+
+    <a class="tim-skip" href="#timMain">Aller au contenu</a>
+
+    <!-- =====================================================
+         SIDEBAR  (static, outside every UpdatePanel)
+    ====================================================== -->
+    <aside class="sidebar tim-sidebar" id="sidebar" runat="server" aria-label="Navigation principale">
+
+      <div class="sidebar-brand tim-brand">
+        <div class="sidebar-logo">
+          <a href="PMOPerformance.aspx" runat="server" data-page-key="pmoperformance" aria-label="Accueil TIM APP">
+            <img src="img/output-onlinepngtools_1.png" alt="TIM APP Logo" width="36" height="36" class="theme-logo" />
+          </a>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title"><span class="logo-font">TIM APP</span></div>
+          <div class="brand-subtitle">Total Integrated Management</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-body" aria-label="Pages">
+
+        <!-- Tableau de bord -->
+        <section class="nav-group" data-group="dashboard" data-tone="cyan">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-gauge-high tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Tableau de bord</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="main_pmo_dashboard.aspx" runat="server" class="nav-link-custom" data-page-key="main_pmo_dashboard" data-tooltip="Main Dashboard">
+                <span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <span class="nav-text">Main Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="AshxPmoReport.aspx" runat="server" class="nav-link-custom" data-page-key="ashxpmoreport" data-tooltip="Rapport Mensuel">
+                <span class="nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                <span class="nav-text">Rapport Mensuel</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Initiation & planification -->
+        <section class="nav-group" data-group="planning" data-tone="indigo">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-compass-drafting tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Initiation &amp; planification</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="projectcreation.aspx" runat="server" class="nav-link-custom" data-page-key="projectcreation" data-tooltip="Ajouter Entité/Projet">
+                <span class="nav-icon"><i class="fa-solid fa-square-plus"></i></span>
+                <span class="nav-text">Ajouter Entité/Projet</span>
+                <span class="nav-badge new">Nouveau</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="projects_list.aspx" runat="server" class="nav-link-custom" data-page-key="projects_list" data-tooltip="Classification Projets">
+                <span class="nav-icon"><i class="fa-solid fa-folder-tree"></i></span>
+                <span class="nav-text">Classification Projets</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="P6Schedule.aspx" runat="server" class="nav-link-custom" data-page-key="p6_action_plan" data-tooltip="P6 planning & Plan d’actions P6">
+                <span class="nav-icon"><i class="fa-solid fa-list-check"></i></span>
+                <span class="nav-text">Planning P6</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_milestone_list_v1.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_milestone_list_v1" data-tooltip="Jalons &amp; Échéances">
+                <span class="nav-icon"><i class="fa-solid fa-flag-checkered"></i></span>
+                <span class="nav-text">Jalons &amp; Échéances</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="pmbokDbCrud.aspx" runat="server" class="nav-link-custom" data-page-key="pmbokdbcrud" data-tooltip="PMBoK Assessment">
+                <span class="nav-icon"><i class="fa-solid fa-book-open-reader"></i></span>
+                <span class="nav-text">PMBoK Assessment</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Exécution & suivi -->
+        <section class="nav-group" data-group="execution" data-tone="emerald">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-list-check tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Exécution &amp; suivi</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="planification_smi.aspx" runat="server" class="nav-link-custom" data-page-key="planification_smi" data-tooltip="Planification SMI">
+                <span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                <span class="nav-text">Planification SMI</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_suivi_plan_actions.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_suivi_plan_actions" data-tooltip="Plan d'Actions Global">
+                <span class="nav-icon"><i class="fa-solid fa-check-double"></i></span>
+                <span class="nav-text">Plan d'Actions Global</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_dop_procurement_register.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_dop_procurement_register" data-tooltip="Suivi Bon de Commande/Contrats/Avenants">
+                <span class="nav-icon"><i class="fa-solid fa-file-contract"></i></span>
+                <span class="nav-text">BC/Contrats/Avenants</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="master_obj.aspx" class="nav-link-custom is-soon" data-tooltip="Master Objectives (Bientôt)" tabindex="-1">
+                <span class="nav-icon"><i class="fa-solid fa-bullseye"></i></span>
+                <span class="nav-text">Master Objectives</span>
+                <span class="nav-badge locked" title="Bientôt disponible"><i class="fa-solid fa-lock"></i></span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Gouvernance & risques -->
+        <section class="nav-group" data-group="governance" data-tone="rose">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-shield-halved tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Gouvernance &amp; risques</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="dpm_risk_register_crud.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_risk_register_crud" data-tooltip="Registre des Risques">
+                <span class="nav-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <span class="nav-text">Registre des Risques</span>
+                <span class="nav-badge warning">Alerte</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_assumption_log_register.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_assumption_log_register" data-tooltip="Registre des Hypothèses">
+                <span class="nav-icon"><i class="fa-solid fa-lightbulb"></i></span>
+                <span class="nav-text">Registre des Hypothèses</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="issue_mgmt.aspx" runat="server" class="nav-link-custom" data-page-key="issue_mgmt" data-tooltip="Journal des Problèmes">
+                <span class="nav-icon"><i class="fa-solid fa-circle-exclamation"></i></span>
+                <span class="nav-text">Journal des Problèmes</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_change_management.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_change_management" data-tooltip="Gestion des Changements">
+                <span class="nav-icon"><i class="fa-solid fa-code-branch"></i></span>
+                <span class="nav-text">Gestion des Changements</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Parties prenantes -->
+        <section class="nav-group" data-group="stakeholders" data-tone="violet">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-users-gear tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Parties prenantes</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="stakeholders_management.aspx" runat="server" class="nav-link-custom" data-page-key="stakeholders_management" data-tooltip="Registre Parties Prenantes">
+                <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
+                <span class="nav-text">Registre Parties Prenantes</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dpm_learned_lessons_register.aspx" runat="server" class="nav-link-custom" data-page-key="dpm_learned_lessons_register" data-tooltip="Leçons Apprises">
+                <span class="nav-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                <span class="nav-text">Leçons Apprises</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Ingénierie & documents -->
+        <section class="nav-group" data-group="engineering" data-tone="amber">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-folder-closed tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Ingénierie &amp; documents</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="DocumentPortal.aspx" runat="server" class="nav-link-custom" data-page-key="documentportal" data-tooltip="Portail Documents">
+                <span class="nav-icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span class="nav-text">Portail Documents</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="ConfigurationItems.aspx" runat="server" class="nav-link-custom" data-page-key="configurationitems" data-tooltip="Registre Documentaire">
+                <span class="nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+                <span class="nav-text">Registre Documentaire</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="mst_DocumentReviewPoints.aspx" runat="server" class="nav-link-custom" data-page-key="mst_documentreviewpoints" data-tooltip="Points de Revue MST">
+                <span class="nav-icon"><i class="fa-solid fa-square-check"></i></span>
+                <span class="nav-text">Points de Revue MST</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+        <!-- Administration -->
+        <section class="nav-group" data-group="admin" data-tone="slate">
+          <button type="button" class="nav-group-title" aria-expanded="true">
+            <i class="fa-solid fa-gear tim-gicon" aria-hidden="true"></i>
+            <span class="nav-group-label">Administration</span>
+            <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nav-panel"><ul class="nav-list">
+            <li class="nav-item">
+              <a href="divers.aspx" runat="server" class="nav-link-custom" data-page-key="divers" data-tooltip="Divers">
+                <span class="nav-icon"><i class="fa-solid fa-box-open"></i></span>
+                <span class="nav-text">Divers</span>
+              </a>
+            </li>
+          </ul></div>
+        </section>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" onclick="openRequestedPopup(); return false;" class="sidebar-footer-btn" data-tooltip="Ressources PMBOK">
+          <span class="nav-icon"><i class="fa-solid fa-book-open"></i></span>
+          <span>Ressources PMBOK</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="tim-scrim" id="timScrim"></div>
+
+    <!-- =====================================================
+         MAIN WRAPPER
+    ====================================================== -->
+    <div class="main-wrapper">
+
+      <!-- TOPBAR: laid out like a drawing title block (cells separated by hairlines) -->
+      <asp:UpdatePanel ID="upTopbar" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+          <header class="topbar tim-topbar">
+            <div class="topbar-inner">
+
+              <!-- Cell 1: menu + where am I -->
+              <div class="topbar-left tim-cell tim-cell-title">
+                <button type="button" class="toggle-btn tim-iconbtn" id="sidebarToggle" aria-label="Afficher ou masquer le menu" aria-controls="sidebar" aria-expanded="true">
+                  <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="tim-title-stack">
+                  <div class="tim-crumb" id="timCrumb" hidden><span class="tim-crumb-dot"></span><span id="timCrumbText"></span></div>
+                  <h1 class="page-title"><asp:Label ID="lblCurrentPageName" runat="server" Text="Executive Dashboard"></asp:Label></h1>
+                </div>
+              </div>
+
+              <!-- Cells 2 + 3: scope (entity, period) -->
+              <div class="topbar-center tim-scope">
+
+                <div class="project-selector tim-cell tim-cell-pick" id="projectSelector">
+                  <button type="button" class="project-selector-trigger tim-pick-btn" id="projectSelectorTrigger"
+                          aria-haspopup="listbox" aria-expanded="false" aria-controls="projectDropdown">
+                    <i class="fa-solid fa-diagram-project tim-pick-icon" aria-hidden="true"></i>
+                    <span class="tim-pick-text">
+                      <span class="tim-pick-label">Entité</span>
+                      <span class="tim-pick-value" id="selectedProjectName"><asp:Literal ID="litSelectedProject" runat="server" Text="Sélectionner une entité" /></span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+                  </button>
+                  <div class="project-dropdown" id="projectDropdown">
+                    <div class="project-dropdown-header">
+                      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                      <input type="text" id="projectSearchInput" placeholder="Rechercher une entité" aria-label="Rechercher une entité" autocomplete="off" />
+                    </div>
+                    <div class="project-list" id="projectList" role="listbox" aria-label="Entités">
+                      <div class="project-loading"><i class="fa-solid fa-spinner fa-spin"></i> Chargement des entités</div>
+                    </div>
+                    <div class="project-dropdown-footer">
+                      <a href="javascript:void(0);" class="view-all-link" id="resetEntiteLink">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i> Afficher l'entreprise
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="date-filter tim-cell tim-cell-pick" id="dateFilter">
+                  <button type="button" class="date-filter-trigger tim-pick-btn" id="dateFilterTrigger" aria-expanded="false" aria-controls="dateFilterDropdown">
+                    <i class="fa-regular fa-calendar-days tim-pick-icon" aria-hidden="true"></i>
+                    <span class="tim-pick-text">
+                      <span class="tim-pick-label">Période</span>
+                      <span class="tim-pick-value" id="dateFilterLabel">Toutes les dates</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down tim-chev" aria-hidden="true"></i>
+                  </button>
+                  <div class="date-filter-dropdown" id="dateFilterDropdown">
+                    <div class="date-presets" role="group" aria-label="Périodes prédéfinies">
+                      <button type="button" data-preset="last30">30 derniers jours</button>
+                      <button type="button" data-preset="month">Ce mois</button>
+                      <button type="button" data-preset="quarter">Ce trimestre</button>
+                      <button type="button" data-preset="year">Cette année</button>
+                    </div>
+                    <label class="date-filter-field" for="dateFilterStart">
+                      Date de début
+                      <input type="date" id="dateFilterStart" />
+                    </label>
+                    <label class="date-filter-field" for="dateFilterEnd">
+                      Date de fin
+                      <input type="date" id="dateFilterEnd" />
+                    </label>
+                    <div class="date-filter-error" id="dateFilterError" role="alert" hidden>La date de début doit précéder la date de fin.</div>
+                    <div class="date-filter-status" id="dateFilterStatus" role="status" aria-live="polite"></div>
+                    <div class="date-filter-actions">
+                      <button type="button" class="date-filter-reset" id="dateFilterReset">Réinitialiser</button>
+                      <button type="button" class="date-filter-apply" id="dateFilterApply">Appliquer</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cells 4 + 5: tools + user -->
+              <div class="topbar-right">
+                <div class="tim-cell tim-cell-tools">
+                  <div class="current-entite-badge tim-entity-badge" id="currentEntiteBadge" runat="server" title="Entité sélectionnée">
+                    <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                    <span><asp:Literal ID="litCurrentEntite" runat="server" /></span>
+                  </div>
+                  <button type="button" class="icon-btn tim-iconbtn" id="timPaletteBtn" title="Rechercher une page (Ctrl+K)" aria-label="Rechercher une page">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                  </button>
+                  <button type="button" class="theme-btn tim-iconbtn" id="themeToggle" aria-label="Changer de thème">
+                    <i class="fa-solid fa-moon"></i>
+                  </button>
+                  <button type="button" class="icon-btn tim-iconbtn tim-hide-sm" id="fullscreenToggle" title="Plein écran" aria-label="Plein écran">
+                    <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
+                  </button>
+                </div>
+
+                <div class="tim-cell tim-cell-user dropdown">
+                  <button class="user-card tim-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="user-avatar tim-avatar" id="timAvatar"><i class="fa-solid fa-user"></i></span>
+                    <span class="user-info">
+                      <span class="user-name tim-user-name"><asp:Label ID="lblUserName" runat="server"></asp:Label></span>
+                      <span class="user-role"><asp:Label ID="lblUserRole" runat="server"></asp:Label></span>
+                    </span>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="show_user.aspx"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item" href="ManageAuthorizedUsers.aspx"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                      <asp:LinkButton ID="btnLogout" runat="server" CssClass="dropdown-item text-danger" CausesValidation="false" OnClick="btnLogout_Click">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                      </asp:LinkButton>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+            </div>
+          </header>
+
+          <asp:HiddenField ID="hfSelectedEntite" runat="server" />
+          <asp:HiddenField ID="hfSelectedEntiteId" runat="server" />
+        </ContentTemplate>
+        <Triggers>
+          <asp:AsyncPostBackTrigger ControlID="btnLogout" EventName="Click" />
+        </Triggers>
+      </asp:UpdatePanel>
+
+      <!-- =====================================================
+           MAIN CONTENT
+      ====================================================== -->
+      <main class="main-content" id="timMain">
+        <div class="content-shell">
+          <asp:UpdatePanel ID="upMainContent" runat="server" UpdateMode="Conditional">
+            <ContentTemplate>
+              <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+            </ContentTemplate>
+          </asp:UpdatePanel>
+        </div>
+      </main>
+
+    </div>
+  </form>
+
+  <!-- Quick navigation (Ctrl+K) and notifications. Outside the form on purpose. -->
+  <div class="tim-palette" id="timPalette" role="dialog" aria-modal="true" aria-label="Rechercher une page" hidden>
+    <div class="tim-palette-box">
+      <div class="tim-palette-input">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="text" id="timPaletteInput" placeholder="Rechercher une page ou une action" autocomplete="off"
+               role="combobox" aria-expanded="true" aria-controls="timPaletteList" aria-autocomplete="list" />
+        <kbd>Échap</kbd>
+      </div>
+      <ul class="tim-palette-list" id="timPaletteList" role="listbox"></ul>
+      <div class="tim-palette-foot">Flèches pour choisir, Entrée pour ouvrir</div>
+    </div>
+  </div>
+  <div class="tim-toasts" id="timToasts" aria-live="polite"></div>
+
+  <!-- =====================================================
+       GLOBAL SCRIPTS
+  ====================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="<%= ResolveUrl("~/Scripts/pmo-shell.js") %>?v=4"></script>
+
+  <!-- Soft navigation: swaps page content instead of reloading the whole document -->
+  <script src="Scripts/spa-nav.js?v=7"></script>
+
+</body>
+</html>

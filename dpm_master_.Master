@@ -1,0 +1,687 @@
+﻿
+
+<%@ Master Language="C#" AutoEventWireup="true"  CodeFile="dpm_master_.master.cs" Inherits="TIM_App.dpm_master_" %>
+<%@ Register Assembly="DevExpress.Web.v15.2, Version=15.2.4.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Namespace="DevExpress.Web" TagPrefix="dx" %>
+<%@ Import Namespace="System.Windows.Forms" %>
+
+
+<!DOCTYPE html5>
+<html lang="fr">
+<head runat="server">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Management Dashboard</title>
+     <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+   
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+     
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+   
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AG Grid CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/styles/ag-grid.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community/styles/ag-theme-alpine.css" />
+    
+    <!-- AG Grid JavaScript (Enterprise required for Master/Detail) -->
+    <script src="https://cdn.jsdelivr.net/npm/ag-grid-enterprise/dist/ag-grid-enterprise.min.js"></script>
+   <link href="css/dpm_master_1.css" rel="stylesheet"/>
+    <link href="css/grourow_styles.css" rel="stylesheet"/>
+     <link href="css/dxgv_styles.css" rel="stylesheet"/>
+<link href="css/mediaprint_styles.css" rel="stylesheet"/>
+    </script>
+  <script type="text/javascript">
+             document.addEventListener("DOMContentLoaded", function() {
+        // Appeler la fonction après un petit délai pour garantir que le grid est initialisé
+        setTimeout(function() {
+            toggleHeaders();
+        }, 10);
+    });
+    function toggleHeaders() {
+        var grid = window.ASPxGridView1;
+        if (!grid) return;
+        
+        var mainElement = grid.GetMainElement();
+        if (!mainElement) return;
+        
+        // Masquer/Afficher les en-têtes
+        var headers = mainElement.getElementsByClassName("dxgvHeader");
+        for (var i = 0; i < headers.length; i++) {
+            if (headers[i].style.display === "none") {
+                headers[i].style.display = "";
+            } else {
+                headers[i].style.display = "none";
+            }
+        }
+        
+        // Masquer/Afficher le group panel
+        var groupPanel = mainElement.getElementsByClassName("dxgvGroupPanel");
+        for (var i = 0; i < groupPanel.length; i++) {
+            if (groupPanel[i].style.display === "none") {
+                groupPanel[i].style.display = "";
+            } else {
+                groupPanel[i].style.display = "none";
+            }
+        }
+        hideGroupExpandButtons();
+    }
+    // Call on page load
+    window.onload = function() {
+        // Small delay to ensure grid is fully loaded
+        setTimeout(function() {
+            if (typeof window.ASPxGridView1 !== 'undefined') {
+                toggleHeaders();
+            }
+        }, 100);
+    };
+    // Hide all group expand/collapse buttons
+function hideGroupExpandButtons() {
+    // Find all group row expand buttons
+    const expandButtons = document.querySelectorAll('.dxgvGroupRowCollapsed, .dxgvGroupRowExpanded');
+    expandButtons.forEach(btn => {
+        btn.style.display = 'none';
+    });
+    
+    // Alternative: hide via class
+    const groupButtons = document.querySelectorAll('.dxgvCollapsedButton, .dxgvExpandedButton');
+    groupButtons.forEach(btn => {
+        btn.style.opacity = '0';
+        btn.style.pointerEvents = 'none';
+    });
+}
+</script>
+
+<style>
+        .ag-theme-alpine {
+            height: 600px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            font-size: 11px;
+            line-height: 20px;
+            border-radius: 4px;
+        }
+        .status-overdue {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .status-ontrack {
+            color: #4CAF50;
+        }
+        .month-header-custom {
+            background-color: #2c3e50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+   <style>
+    .criticity-bar {
+        height: 20px;               /* optional – adjust as needed */
+        background: linear-gradient(90deg, #28a745, #ffc107 50%, #dc3545 100%);
+        transition: width 0.4s ease-in-out;
+        border-radius: 4px;
+    }
+
+    .criticity-bar.high   { background: #dc3545 !important; }
+    .criticity-bar.medium { background: #ffc107 !important; }
+    .criticity-bar.low    { background: #28a745 !important; }
+
+    .score-danger { color: #dc3545; font-weight: bold; }
+    .score-warning { color: #ffc107; font-weight: bold; }
+    .score-safe   { color: #28a745; font-weight: bold; }
+
+    .badge-success  { background-color: #28a745; color: white; }
+    .badge-secondary { background-color: #6c757d; color: white; }
+
+    .dx-list-item .fa-solid, 
+.dxcb-dropdown .fa-solid {
+    margin-right: 8px;
+    width: 18px;
+    text-align: center;
+    color: #555;
+}
+</style>
+
+<script type="text/javascript">
+    // ────────────────────────────────────────────────
+    // Apply criticity styles to score badges
+    // ────────────────────────────────────────────────
+    function applyCriticityStyles(grid) {
+        const elements = grid.GetMainElement().querySelectorAll('.criticity-score');
+        elements.forEach(span => {
+            const score = parseFloat(span.getAttribute('data-score')) || 0;
+            
+            if (score >= 0.75) {
+                span.className = 'score-danger';
+            } else if (score >= 0.5) {
+                span.className = 'score-warning';
+            } else {
+                span.className = 'score-safe';
+            }
+        });
+    }
+
+    // ────────────────────────────────────────────────
+    // Apply progress bars with animation & color
+    // ────────────────────────────────────────────────
+    function applyProgressBars(grid) {
+        const bars = grid.GetMainElement().querySelectorAll('.criticity-bar');
+        
+        bars.forEach(bar => {
+            const score = parseFloat(bar.getAttribute('data-score')) || 0;
+            const percent = (score * 100).toFixed(2);
+
+            // Reset classes
+            bar.className = 'criticity-bar';
+
+            // Apply severity class
+            if (score >= 0.75) {
+                bar.className += ' high';
+                bar.parentElement.title = 'High Criticity';
+            } else if (score >= 0.5) {
+                bar.className += ' medium';
+                bar.parentElement.title = 'Medium Criticity';
+            } else {
+                bar.className += ' low';
+                bar.parentElement.title = 'Low Criticity';
+            }
+
+            // Animate width
+            setTimeout(() => {
+                bar.style.width = percent + '%';
+            }, 50);
+        });
+    }
+
+    // Grid initialization handler (call both helpers)
+    function onGridInit(s, e) {
+        applyCriticityStyles(s);
+        applyProgressBars(s);
+    }
+
+    // ────────────────────────────────────────────────
+    // Set default value when adding new row in batch edit
+    // ────────────────────────────────────────────────
+    function OnBatchEditStartEditing(s, e) {
+        if (e.isNewRow) {
+            const causesColumn = s.GetColumnByField("Causes");
+            if (causesColumn && causesColumn.visible) {
+                e.editorValues["Causes"] = "Cause par défaut (visible)";
+            }
+            // else → leave empty or handle differently
+        }
+    }
+</script>
+
+<%-- Server-side code (C#) --%>
+<script runat="server">
+  
+   
+</script>
+<script type="text/javascript">
+    // Développer un groupe par son index
+    function expandGroup(groupIndex) {
+        var grid = ASPxGridView1;
+        var groupRow = grid.GetGroupRow(groupIndex);
+        if (groupRow) {
+            grid.ExpandGroup(groupIndex);
+        }
+    }
+    
+    // Réduire un groupe par son index
+    function collapseGroup(groupIndex) {
+        var grid = ASPxGridView1;
+        var groupRow = grid.GetGroupRow(groupIndex);
+        if (groupRow) {
+            grid.CollapseGroup(groupIndex);
+        }
+    }
+    
+    // Basculer (développer/réduire) un groupe
+    function toggleGroup(groupIndex) {
+        var grid = ASPxGridView1;
+        var isExpanded = grid.IsGroupExpanded(groupIndex);
+        if (isExpanded) {
+            grid.CollapseGroup(groupIndex);
+        } else {
+            grid.ExpandGroup(groupIndex);
+        }
+    }
+</script>
+<script type ="text/javascript">
+document.addEventListener('DOMContentLoaded', () =>
+{
+const themeToggleBtn = document.querySelector('.theme-toggle-btn');
+const htmlElement = document.documentElement;
+
+// Load saved theme from localStorage or default to dark
+const savedTheme = localStorage.getItem('theme') || 'dark';
+htmlElement.setAttribute('data-theme', savedTheme);
+updateToggleButton(savedTheme);
+
+// Toggle theme on button click
+themeToggleBtn.addEventListener('click', () =>
+{
+    const currentTheme = htmlElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    htmlElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateToggleButton(newTheme);
+});
+
+// Update button text/icon based on theme
+function updateToggleButton(theme)
+{
+    themeToggleBtn.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    themeToggleBtn.setAttribute('aria-label', `Switch to ${ theme === 'dark' ? 'light' : 'dark'}
+    mode`);
+    }
+});
+</script>
+
+ <!--Print CSS-->
+  <style>
+    .document-header {
+        width: 100% !important;          /* Full width enforced */
+        border: 2px solid #000;
+        border-collapse: collapse;
+        font-family: 'Aptos', sans-serif;
+        font-size: 12px;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        table-layout: fixed;
+    }
+
+    .header-row {
+        display: table-row;
+        width: 100%;
+    }
+
+    .header-cell {
+        display: table-cell;
+        padding: 8px;
+        vertical-align: middle;
+        border: 1px solid #000;
+        height: 80px;                    /* Ajustez si nécessaire selon vos images */
+        box-sizing: border-box;
+    }
+
+    .left-cell {
+        width: 5%;
+        text-align: left;
+    }
+
+    .center-cell {
+        width: 85%;
+        text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .right-cell {
+        width: 10%;                       /* 5% + 85% + 10% = 100% */
+        text-align: center;
+        font-size: 15px;
+    }
+
+    .logo-img {
+        width: 130px;
+        height: 100%;
+        display: inline-block;
+        margin-right: 10px;
+        vertical-align: top;
+    }
+
+    .arabic-text {
+        font-family: 'Aptos', sans-serif;
+        direction: rtl;
+        font-size: 11px;
+    }
+
+    .title-text {
+        line-height: 1.2;
+    }
+
+    .meta-info {
+        text-align: left;
+        line-height: 1.4;
+    }
+
+    @media screen {
+                            footer {
+                            display: none;               /* Supprimez cette règle si vous voulez voir le footer en édition */
+                            }
+                        }
+
+</style>
+
+
+
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID = "ScriptManager1" runat="server"></asp:ScriptManager>
+
+
+    <nav class="navbar navbar-expand-sm d-none" >
+      <a class="navbar-brand" href="PMOPerformance.aspx">
+                    <img src="img/output-onlinepngtools_1.png" height="40" alt="SARPI Logo" style="filter: grayscale(10%) invert(0%);" />
+                    <strong>TIM</strong><sup>APP</sup>
+                </a>
+        <div class="container-fluid">
+
+
+
+            <div class="collapse navbar-collapse" id = "navbarNav">
+                <div class="navbar-nav d-flex flex-wrap align-items-center">
+                    <!--Projects Database-->
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "projects_list.aspx" data-bs-toggle = "tooltip" title = "View all projects">
+                            <i class="fas fa-database icon"></i> Projects Database
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href = "projects_list.aspx"><i class="fas fa-book icon"></i> Project List </a></li>
+                            <li><a class="dropdown-item" href = "DCS_El_Tarf/engineering/tbl_dcs_stages.aspx"><i class="fas fa-book icon"></i> UDEM EL - Tarf </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                            <li class="divider"></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                        </ul>
+                    </div>
+                    <!--Management-->
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "#" data-bs-toggle = "tooltip" title = "Management tools">
+                            <i class="fas fa-book icon"></i> Management
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+<ul class="dropdown-menu">
+    <li><a class="dropdown-item" href = "pmbok_db.aspx" runat="server"><i class="fas fa-area-chart icon"></i> PMBoK Assessment </a></li>
+    <li><a class="dropdown-item" href = "RDD_Resultats_des_audits.aspx" runat="server"><i class="fas fa-area-chart icon"></i> Suivi Planification SMI </a></li>
+    <li><a class="dropdown-item" href = "dpm_kpi_pmbok.aspx" runat="server"><i class="fas fa-area-chart icon"></i> PM KPI Data</a></li>
+    <li><a class="dropdown-item" href = "dpm_risk_register.aspx" runat="server"><i class="fas fa-exclamation-triangle icon"></i> RISK Register </a></li>
+    <li><a class="dropdown-item" href = "dpm_learned_lessons_register.aspx" runat="server"><i class="fas fa-pencil-square-o icon"></i> Learned Lessons Register</a></li>
+    <li class="divider"></li>
+    <li><a class="dropdown-item" href = "dpm_issue_log.aspx" runat="server"><i class="fas fa-low-vision icon"></i> Issue Log </a></li>
+    <li><a class="dropdown-item" href = "dpm_stakeholders_Register.aspx" runat="server"><i class="fas fa-stethoscope icon"></i> Stakeholder Management </a></li>
+    <li><a class="dropdown-item" href = "dpm_milestone_list.aspx" runat="server"><i class="fas fa-map-marker-alt icon"></i> Milestone Management </a></li>
+    <li><a class="dropdown-item" href = "dpm_change_log_Register.aspx" runat="server"><i class="fas fa-layer-group icon"></i> Change Management </a></li>
+    <li><a class="dropdown-item" href = "dpm_assumption_log_Register.aspx" runat="server"><i class="fas fa-file-alt icon"></i> Assumption Management </a></li>
+    <li><a class="dropdown-item" href = "SUITABILITY_FILTER_QUESTIONS.aspx" runat="server"><i class="fas fa-user-check icon"></i> Suitability Filter Questions</a></li>
+    <li><a class="dropdown-item" href = "dpm_suivi_plan_actions.aspx" runat="server"> <i class="fa fa-tasks" aria - hidden = "true"></i> Overall Action Plan</a></li>
+    <li><a class="dropdown-item" href = "dossier_procedures/dossier_procedures.html" runat="server"> <i class="fa fa-book" aria - hidden = "true"></i> Dossier Procesures PM   </a></li>
+</ul>
+                    </div>
+                  <!-- Engineering -->
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "#" data-bs-toggle = "tooltip" title = "Engineering">
+                            <i class="fas fa-drafting-compass"></i> Engineering
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+<ul class="dropdown-menu">
+    <li><a class="dropdown-item" href = "ConfigurationItems.aspx" runat="server"><i class="fas fa-clipboard"></i> Document Register </a></li>
+    <li><a class="dropdown-item" href = "mst_DocumentReviewPoints" runat="server"><i class="fas fa-area-chart icon"></i> MST Document Points</a></li>
+    
+</ul>
+                    </div>
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "dpm_db_tl.aspx" data-bs-toggle = "tooltip" title = "5DPM Database">
+                            <i class="fas fa-database icon"></i> 5DPM Database
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-users icon"></i> Context </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-calendar-check icon"></i> Schedule </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-dollar-sign icon"></i> Cost </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-tasks icon"></i> Technical </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-dollar-sign icon"></i> Financing </a></li>
+                            <li class="divider"></li>
+                            <li style = "display:none"><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                        </ul>
+                    </div>
+                    <!--Resources-->
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "#" data-bs-toggle = "tooltip" title = "Resource management">
+                            <i class="fas fa-chart-bar icon"></i> Resources
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href = "~/Headquarter/HR/Fiche_de_poste.aspx" runat="server"><i class="fas fa-book icon"></i> Fiche de Poste</a></li>
+                            <li><a class="dropdown-item" href = "Headquarter/DPM/tracker_sheets_list.aspx"  runat="server"><i class="fas fa-book icon"></i> Trackersheets List </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                            <li class="divider"></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                        </ul>
+                    </div>
+                    <!--Dashboards-->
+                    <div class="btn-group">
+                        <a class="nav-btn" href = "pmo_dashboard.aspx" runat="server" data-bs-toggle = "tooltip" title = "View dashboards">
+                            <i class="fas fa-chart-bar icon"></i> Dashboards
+                        </a>
+                        <button class="nav-btn dropdown-toggle" data-bs-toggle = "dropdown">
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href = "RapportMensuel"><i class="fas fa-book icon"></i> Rapport Mensuel - PMO </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                            <li class="divider"></li>
+                            <li><a class="dropdown-item" href = "#"><i class="fas fa-book icon"></i> SPARE </a></li>
+                        </ul>
+                    </div>
+                    <!--Theme Toggle-->
+                 <button class="btn btn-secondary theme-toggle-btn" aria - pressed = "false" aria - label = "Switch to light mode">
+                <span class="theme-icon">🌙</span> Theme
+            </button>
+ <a href="javascript:void(0);" onclick="toggleHeaders()" title="Afficher/Masquer les en-têtes du tableau "
+   style="color: #2563eb; text-decoration: underline; cursor: pointer;">
+   A/M
+</a>
+                    <!--PMBOK Button-->
+                    <a class="nav-btn" style="display: none" href = "javascript:return openRequestedPopup();" data-bs-toggle = "tooltip" title = "Open PMBOK resources">
+                        <i class="fas fa-folder-open icon"></i> PMBOK <sup> 6th Edition</sup>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <table class="printable-table">
+    <thead>
+        <tr>
+            <td>
+                <div class="page-header-content">
+         <div class="headercontainer">
+    <div class="header-cell" style = "width: 3%; text-align: center; border: 2px solid black; padding: 10px;">
+        <img src = "img/output-onlinepngtools_1.png" alt = "SARPI Logo" class="logo-img" width="70px" height="80px">
+    </div>
+    <div class="header-cell" style = "width: 33%; text-align: center; border: 2px solid black; padding: 10px;">
+        <asp:Label ID = "lblCurrentPageName" runat="server" 
+            Font-Size="38px" Font-Bold="true">
+        </asp:Label>
+    </div>
+    <div class="header-cell" style = "width: 5%; text-align: left; border: 2px solid black; padding: 10px 3mm;">
+        <asp:Label id = "doc_code" runat="server" class="meta-info"> MOD - SMI - PR4 - XX </asp:Label><br />
+        <asp:Label id = "doc_rev" runat="server" class="meta-info"> Rév : NN </asp:Label><br />
+        <asp:Label id = "doc_date" runat="server" class="meta-info"> Date : 17 / 01 / 2024 </asp:Label><br />
+        <asp:Label id = "doc_pages" runat="server" class="d-print-none" style = "border-top: 2px"> Pages </asp:Label>
+        <div class="pagenumber d-print-none"></div>
+    </div>
+</div>
+                </div>
+            </td>
+        </tr>
+    </thead>
+    <tfoot>
+        <tr>
+            <td>
+
+
+            </td>
+        </tr>
+    </tfoot>
+    <tbody>
+        <tr>
+            <td>
+                <asp:ContentPlaceHolder ID = "MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+
+                    <div class="page-footer-content d-none d-print-block">
+
+           <table width = "100%" height = "250px" cellpadding = "10" cellspacing = "0">
+    <tr height = "20%">
+        <td style = "width: 33%; text-align: top; border: 2px solid black">
+            <h4 class="fw-bold"> Elaborer par </h2>
+        </td>
+        <td style = "width: 33%; text-align: top; border: 2px solid black">
+            <h4 class="fw-bold"> Vérifier par </h2>
+        </td>
+        <td style = "width: 33%; text-align: top; border: 2px solid black; padding: 3mm;">
+            <h4 class="fw-bold"> Validé par </h2>
+        </td>
+    </tr>
+    <tr>
+        <td style = "width: 33%; text-align: top; border: 2px solid black">
+            </td>
+        <td style = "width: 33%; text-align: top; border: 2px solid black">
+            </td>
+        <td style = "width: 33%; text-align: top; border: 2px solid black; padding: 3mm;">
+            </td>
+    </tr>
+
+
+</table>
+    <br /><br />
+                    <strong><p> Remarques et commentaires: .................................................................................</p></strong>
+                </div>
+            </td>
+        </tr>
+    </tbody>
+</table>
+<div id = "header1" runat="server" class="print-header">
+
+
+</div>
+
+
+       <!--FOOTER PRINT - ONLY(visible only when printing)-->
+                 <div class="d-none" style = "position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 10px 0; border-top: 1px solid #ddd; font-size: 9pt; color: #555;">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+
+
+        <div class="print-footer-confidential">
+            <small>
+                <strong> Ce document est la propriété de SARPI</strong><br />
+                Il ne pourra sans autorisation écrite être reproduit ou communiqué à des tiers
+            </small>
+        </div>
+
+
+      
+    </div>
+</div>
+<!-- Master page reads the object directly -->
+        <script type="text/javascript">
+            // Safe function to get pageInfo with fallback
+            function getPageInfo() {
+                return window.pageInfo || {
+                    title: "Code Non-Assigné",
+                    userName: "Guest",
+                    userRole: "Date: --/--/----",
+                    pageId: "Rév: --",
+                    department: "Page -- sur --",
+                    permissions: []
+                };
+            }
+
+            // Use it immediately when master page loads
+            window.addEventListener('load', function() {
+    const info = getPageInfo();
+
+    // Update UI directly using the real object
+    document.getElementById('doc_code').textContent = "MOD-SMI-PR4-" + info.title;
+    document.getElementById('doc_rev').textContent = info.pageId;
+    document.getElementById('doc_date').textContent = info.userRole;
+    document.getElementById('doc_pages').textContent = info.department;
+
+    const roleBadge = document.getElementById('doc_pages');
+    roleBadge.textContent = info.department;
+    roleBadge.style.color = info.userRole === 'Admin' ? 'red' : 'blue';
+
+    // Use any property directly (no parsing!)
+    if (info.permissions.includes('export'))
+    {
+        console.log("Export button should be visible");
+        // show export button...
+    }
+
+    if (info.theme === 'dark')
+    {
+        document.body.classList.add('dark-mode');
+    }
+
+    console.log("Master page received pageInfo:", info);
+});
+        </script>
+    </form>
+
+    <script src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+
+        function dark_thm() {
+    document.documentElement.style.setProperty('--primary-bg', '#0f172a');
+    document.documentElement.style.setProperty('--secondary-bg', 'rgba(30, 41, 59, 0.8)');
+    document.documentElement.style.setProperty('--text-color', '#e2e8f0');
+    document.documentElement.style.setProperty('--dropdown-text', '#93c5fd');
+    document.documentElement.style.setProperty('--dropdown-hover', '#1e40af');
+}
+
+function light_thm()
+{
+    document.documentElement.style.setProperty('--primary-bg', '#f1f5f9');
+    document.documentElement.style.setProperty('--secondary-bg', 'rgba(255, 255, 255, 0.9)');
+    document.documentElement.style.setProperty('--text-color', '#1e293b');
+    document.documentElement.style.setProperty('--dropdown-text', '#2563eb');
+    document.documentElement.style.setProperty('--dropdown-hover', '#dbeafe');
+}
+
+
+
+function openRequestedPopup()
+{
+    window.open('pmbok_popup.aspx', 'PMBOK', 'width=800,height=600');
+    return false;
+}
+
+// Enable Bootstrap tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+</body>
+</html>

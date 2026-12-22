@@ -1,0 +1,72 @@
+Risk Register Page - Development Request Summary
+
+This file summarizes the user requests made to develop and refine
+dpm_risk_register_crud.aspx and its supporting client script and ASHX handler.
+It is a requirements/history summary, not a deployment guide.
+
+1. Replace the legacy grid with an ASPX risk-management page using an ASHX
+   handler for data access and CRUD operations.
+2. Fix errors encountered in the page and its supporting code.
+3. Review and improve performance and CSS, using Bootstrap 5.
+4. Prefer a Bootstrap table over ASPxGridView while retaining the ASHX handler
+   and the legacy group-row content/presentation.
+5. Recreate the useful grid functionality in the new table, including grouping,
+   detail rows, and CRUD, and improve the design.
+6. Fix modal opening behavior and do not include or register the ASCX control.
+7. Improve the project overview UX and collapse groups on initial load.
+8. Make the project overview more compact.
+9. Display the page directly without a separate risk-management launch button;
+   add the Probability x Impact matrix and use a compact project overview.
+10. Filter records by the selected entity supplied through the master page's
+    SelectedEntite session value.
+11. Preserve functionality while improving the UI, using compact visuals and
+    increasing selected font sizes.
+12. Modernize the full page design.
+13. Increase the actions-column width and make table columns resizable.
+14. Add horizontal scrolling for wide tables.
+15. Ensure horizontal scrolling also works for the Risk mitigation and
+    responses detail table, and keep the project overview within the visible
+    window width.
+16. Correct the width requirement: fit the project overview to the window, not
+    the main risk table.
+17. For both master risk records and detail action plans, set Recorded_By to
+    the current username followed by "_Risk_mgmt" and Recorded_Date to the
+    current date and time.
+18. Fit ID columns in both master and detail tables to their displayed content.
+19. Fit numeric columns in both master and detail tables to their displayed
+    content.
+20. Compact the Probability x Impact matrix and move its four insight cards
+    (critical zone, major opportunities, distribution, and action thresholds)
+    to the right of the matrix on wide screens.
+21. Add the Ashna bot widget as a sidebar with the requested agent and visual
+    settings. Keep its token out of source control; the page reads it from the
+    ASHNA_AGENT_WIDGET_TOKEN server environment variable.
+22. Move the Add risk, Edit selected, and Delete selected buttons to the left
+    of the Columns and Clear filters buttons in the register toolbar.
+23. Exclude records whose Response is "Dépassé" using a filter in the ASHX
+    handler.
+24. Review the detail-table column headings and rendered content so each
+    heading matches its cell values.
+25. Fix the regression where master-table column visibility hid detail-table
+    contents. Scope visibility toggles to master-table headers and top-level
+    risk rows only.
+
+Current implementation components
+
+- dpm_risk_register_crud.aspx: page markup and Bootstrap-based styling.
+- Scripts/dpm_risk_register_crud.js: client rendering, filtering, grouping,
+  matrix, detail rows, column sizing, modal interactions, and CRUD requests.
+- dpm_risk_register_crud.ashx: server-side list/detail queries and scoped CRUD.
+
+Functional and design expectations
+
+- Keep the page self-contained; do not include the legacy ASCX control.
+- Preserve risk and action-plan CRUD, grouping, filtering, sorting, selection,
+  pagination, detail expansion, and matrix filtering.
+- Continue applying the master page's SelectedEntite session scope.
+- Keep wide master and detail tables horizontally scrollable.
+- Keep the project overview constrained to the available viewport.
+- Keep all detail-table headers aligned with the corresponding content.
+- Preserve resizable columns and content-fit sizing for numeric columns and IDs.
+- Exclude risks marked with Response "Dépassé" in the ASHX data reads.
+- Never commit or copy the widget token into this summary or source files.
